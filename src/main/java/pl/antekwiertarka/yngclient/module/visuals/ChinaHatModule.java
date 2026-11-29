@@ -1,16 +1,18 @@
 package pl.antekwiertarka.yngclient.module.visuals;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 import org.joml.Matrix4f;
 import pl.antekwiertarka.yngclient.module.Category;
 import pl.antekwiertarka.yngclient.module.Module;
 
 public class ChinaHatModule extends Module {
+    private static final Identifier WHITE_TEXTURE = Identifier.ofVanilla("textures/misc/white.png");
+
     public ChinaHatModule() {
         super(
             "China Hat",
@@ -29,7 +31,7 @@ public class ChinaHatModule extends Module {
 
         matrices.push();
 
-        float yaw = MathHelper.lerpAngleDegrees(tickDelta, player.prevBodyYaw, player.bodyYaw);
+        float yaw = player.bodyYaw;
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - yaw));
 
         double yOffset = player.getHeight() + 0.14;
@@ -51,7 +53,7 @@ public class ChinaHatModule extends Module {
         int segments = 32;
 
         Matrix4f matrix = matrices.peek().getPositionMatrix();
-        VertexConsumer buffer = mc.getBufferBuilders().getEntityVertexConsumers().getBuffer(RenderLayer.getDebugQuads());
+        VertexConsumer buffer = mc.getBufferBuilders().getEntityVertexConsumers().getBuffer(RenderLayer.getEntityTranslucent(WHITE_TEXTURE));
 
         for (int i = 0; i < segments; i++) {
             double angle1 = (2.0 * Math.PI * i) / segments;
@@ -62,10 +64,10 @@ public class ChinaHatModule extends Module {
             float x2 = (float) (Math.cos(angle2) * radius);
             float z2 = (float) (Math.sin(angle2) * radius);
 
-            buffer.vertex(matrix, 0.0f, height, 0.0f).color(red, green, blue, alpha);
-            buffer.vertex(matrix, x1, 0.0f, z1).color(red, green, blue, alpha);
-            buffer.vertex(matrix, x2, 0.0f, z2).color(red, green, blue, alpha);
-            buffer.vertex(matrix, 0.0f, height, 0.0f).color(red, green, blue, alpha);
+            buffer.vertex(matrix, 0.0f, height, 0.0f).color(red, green, blue, alpha).texture(0.5f, 0.5f).overlay(0).light(0xF000F0).normal(0.0f, 1.0f, 0.0f);
+            buffer.vertex(matrix, x1, 0.0f, z1).color(red, green, blue, alpha).texture(0.0f, 0.0f).overlay(0).light(0xF000F0).normal(0.0f, 1.0f, 0.0f);
+            buffer.vertex(matrix, x2, 0.0f, z2).color(red, green, blue, alpha).texture(1.0f, 0.0f).overlay(0).light(0xF000F0).normal(0.0f, 1.0f, 0.0f);
+            buffer.vertex(matrix, 0.0f, height, 0.0f).color(red, green, blue, alpha).texture(0.5f, 1.0f).overlay(0).light(0xF000F0).normal(0.0f, 1.0f, 0.0f);
         }
 
         mc.getBufferBuilders().getEntityVertexConsumers().draw();
