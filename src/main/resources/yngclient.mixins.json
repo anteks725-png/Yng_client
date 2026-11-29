@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "pl.antekwiertarka.yngclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "KeyboardMixin",
+    "ClientWorldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
