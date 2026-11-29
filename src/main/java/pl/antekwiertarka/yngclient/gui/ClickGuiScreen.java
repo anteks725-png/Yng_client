@@ -1,7 +1,9 @@
 package pl.antekwiertarka.yngclient.gui;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import pl.antekwiertarka.yngclient.YngClient;
@@ -27,6 +29,13 @@ public class ClickGuiScreen extends Screen {
         return false;
     }
 
+    private void drawRectBorder(DrawContext context, int x, int y, int width, int height, int color) {
+        context.fill(x, y, x + width, y + 1, color);
+        context.fill(x, y + height - 1, x + width, y + height, color);
+        context.fill(x, y, x + 1, y + height, color);
+        context.fill(x + width - 1, y, x + width, y + height, color);
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, this.width, this.height, 0x88000000);
@@ -39,7 +48,7 @@ public class ClickGuiScreen extends Screen {
 
         // Główne okno GUI
         context.fill(left, top, left + guiWidth, top + guiHeight, 0xF012151E);
-        context.drawBorder(left, top, guiWidth, guiHeight, 0xFF2A3142);
+        drawRectBorder(context, left, top, guiWidth, guiHeight, 0xFF2A3142);
 
         // Lewy pasek boczny (sekcje)
         context.fill(left, top, left + sidebarWidth, top + guiHeight, 0xF50B0E14);
@@ -82,7 +91,7 @@ public class ClickGuiScreen extends Screen {
             int borderColor = module.isEnabled() ? 0xFF3B82F6 : 0xFF2D3548;
 
             context.fill(contentLeft, modY, contentLeft + modWidth, modY + cardHeight, bgColor);
-            context.drawBorder(contentLeft, modY, modWidth, cardHeight, borderColor);
+            drawRectBorder(context, contentLeft, modY, modWidth, cardHeight, borderColor);
 
             String statusText = module.isEnabled() ? "ON" : "OFF";
             int statusColor = module.isEnabled() ? 0xFF4ADE80 : 0xFF9CA3AF;
@@ -100,7 +109,7 @@ public class ClickGuiScreen extends Screen {
             int bindBtnY = modY + 5;
 
             context.fill(bindBtnX, bindBtnY, bindBtnX + bindBtnWidth, bindBtnY + 15, 0xCC11141C);
-            context.drawBorder(bindBtnX, bindBtnY, bindBtnWidth, 15, listeningForKeyModule == module ? 0xFFFACC15 : 0xFF3F4A63);
+            drawRectBorder(context, bindBtnX, bindBtnY, bindBtnWidth, 15, listeningForKeyModule == module ? 0xFFFACC15 : 0xFF3F4A63);
             context.drawTextWithShadow(this.textRenderer, bindLabel, bindBtnX + 5, bindBtnY + 4, listeningForKeyModule == module ? 0xFFFACC15 : 0xFFE5E7EB);
 
             // Dodatkowe opcje dla Ambience (Pora dnia i Pogoda)
@@ -116,11 +125,11 @@ public class ClickGuiScreen extends Screen {
                 int wX = tX + tWidth + 6;
 
                 context.fill(tX, optY, tX + tWidth, optY + 12, 0xAA0F172A);
-                context.drawBorder(tX, optY, tWidth, 12, 0xFF334155);
+                drawRectBorder(context, tX, optY, tWidth, 12, 0xFF334155);
                 context.drawTextWithShadow(this.textRenderer, timeBtnText, tX + 5, optY + 2, 0xFFBAE6FD);
 
                 context.fill(wX, optY, wX + wWidth, optY + 12, 0xAA0F172A);
-                context.drawBorder(wX, optY, wWidth, 12, 0xFF334155);
+                drawRectBorder(context, wX, optY, wWidth, 12, 0xFF334155);
                 context.drawTextWithShadow(this.textRenderer, weatherBtnText, wX + 5, optY + 2, 0xFFBAE6FD);
             }
 
@@ -131,7 +140,11 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean bl) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
+
         int guiWidth = Math.min(460, this.width - 24);
         int guiHeight = Math.min(260, this.height - 24);
         int left = (this.width - guiWidth) / 2;
@@ -199,11 +212,13 @@ public class ClickGuiScreen extends Screen {
             modY += cardHeight + 6;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, bl);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key();
+
         if (listeningForKeyModule != null) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_BACKSPACE || keyCode == GLFW.GLFW_KEY_DELETE) {
                 listeningForKeyModule.setKeyBind(-1);
@@ -219,7 +234,7 @@ public class ClickGuiScreen extends Screen {
             return true;
         }
 
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     private String getKeyName(int keyCode) {
