@@ -53,7 +53,7 @@ public class ChinaHatModule extends Module {
         int segments = 32;
 
         Matrix4f matrix = matrices.peek().getPositionMatrix();
-        VertexConsumer buffer = mc.getBufferBuilders().getEntityVertexConsumers().getBuffer(RenderLayer.getEntityCutoutNoCull(WHITE_TEXTURE));
+        VertexConsumer buffer = mc.getBufferBuilders().getEntityVertexConsumers().getBuffer(RenderLayer.entityCutoutNoCull(WHITE_TEXTURE));
 
         for (int i = 0; i < segments; i++) {
             double angle1 = (2.0 * Math.PI * i) / segments;
